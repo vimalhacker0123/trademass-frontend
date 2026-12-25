@@ -1,190 +1,118 @@
-import React, { useEffect, useState, useCallback } from "react";
-import { billApi } from "../services/api";
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
-function Students() {
-  const [students, setStudents] = useState([]);
-  const [search, setSearch] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [submitting, setSubmitting] = useState(false);
-  const [deletingId, setDeletingId] = useState(null);
-  const [errorMsg, setErrorMsg] = useState("");
+function Courses() {
+  const navigate = useNavigate();
+
+  const [courses, setCourses] = useState([
+    {
+      id: 1,
+      name: "Forex Trading - Gold",
+      tag: "BESTSELLER ⭐",
+      fees: 50000,
+      duration: "7 Days Live Class + 30 Live Market",
+      level: "Beginner to Advanced",
+      color: "#0a2a6b",
+      topics: ["Forex Basics & Gold Pair", "Live Market Sessions", "Gold Price Action", "Risk Management"],
+      students: 124,
+    },
+    {
+      id: 2,
+      name: "Crypto Trading",
+      tag: "POPULAR 🔥",
+      fees: 50000,
+      duration: "7 Days Live Class + 30 Live Market",
+      level: "Beginner to Advanced",
+      color: "#15803d",
+      topics: ["Crypto Basics", "BTC / ETH Trading", "Live Market Sessions", "Risk Management"],
+      students: 86,
+    },
+    {
+      id: 3,
+      name: "Gold",
+      tag: "LIVE MARKET 📈",
+      fees: 50000,
+      duration: "7 Days Live Class + 30 Live Market",
+      level: "Beginner to Advanced",
+      color: "#b45309",
+      topics: ["Gold Trading Basics", "Chart Reading", "Price Action", "Live Trading"],
+      students: 64,
+    },
+    {
+      id: 4,
+      name: "Third Eye Rules",
+      tag: "NEW ✨",
+      fees: 50000,
+      duration: "7 Days Live Class + 30 Live Market",
+      level: "All Levels",
+      color: "#7c3aed",
+      topics: ["Third Eye Strategy", "Entry / Exit Rules", "Discipline & Psychology", "Live Market Practice"],
+      students: 42,
+    },
+  ]);
+
+  const [newCourse, setNewCourse] = useState({ name: "", fees: "", duration: "" });
   const [notice, setNotice] = useState("");
 
-  const [form, setForm] = useState({
-    customerName: "",
-    mobile: "",
-    district: "",
-    course: "Forex Trading - Gold",
-    amount: 50000,
-    paidAmount: "",
-    paymentMode: "UPI - Phone pe",
-    paymentDate: new Date().toLocaleDateString("en-CA"),
-  });
-
-  const pick = (b, keys) => {
-    for (const k of keys) {
-      if (b[k] !== undefined && b[k] !== null && b[k] !== "") return b[k];
-    }
-    return undefined;
-  };
-
-  // Backend mattum dhaan unmai - localStorage illa, Data pogadhu
-  const fixBill = (b) => {
-    const name =
-      pick(b, ["customerName", "name", "studentName", "customer_name", "fullName"]) ||
-      `Unknown (ID ${b.id ?? "?"})`;
-    const mobile = pick(b, ["mobile", "phone", "phoneNumber", "contact", "customerEmail"]) || "";
-    const district = pick(b, ["district", "state", "city", "place"]) || "-";
-    const course = pick(b, ["course", "courseName"]) || "Forex Trading - Gold";
-
-    const total = Number(
-      pick(b, ["amount", "total", "totalAmount", "totalFees", "fees", "billAmount"]) || 0
-    );
-    const paid = Number(pick(b, ["paidAmount", "paid", "amountPaid", "collected"]) || 0);
-    const balance = Math.max(0, total - paid);
-    const mode = pick(b, ["paymentMode", "mode", "paymentMethod"]) || "-";
-    const date = pick(b, ["billDate", "date", "paymentDate", "createdAt", "dueDate"]) || "";
-
-    return {
-      ...b,
-      customerName: name,
-      name,
-      mobile,
-      district,
-      course,
-      amount: total,
-      paidAmount: paid,
-      balanceAmount: balance,
-      paymentMode: mode,
-      status: balance <= 0 && total > 0 ? "PAID" : "PENDING",
-      billDate: date,
-    };
-  };
-
-  const load = useCallback(async () => {
-    setLoading(true);
-    setErrorMsg("");
-    try {
-      const res = await billApi.getAll();
-      const list = Array.isArray(res.data) ? res.data : [];
-      setStudents(list.map(fixBill));
-    } catch (e) {
-      setStudents([]);
-      setErrorMsg(e?.response?.data?.message || e?.message || "Students list load panna mudiyala.");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  const create = async (e) => {
+  const addCourse = (e) => {
     e.preventDefault();
-    const total = Number(form.amount);
-    const paid = Number(form.paidAmount || 0);
+    if (!newCourse.name.trim() || !newCourse.fees) return;
 
-    if (!form.customerName.trim()) return alert("Student Name enter pannunga!");
-    if (!form.mobile.trim()) return alert("Mobile enter pannunga!");
-    if (Number.isNaN(total) || total < 0) return alert("Valid Total Fee enter pannunga!");
-    if (paid < 0) return alert("Paid amount negative-aa irukka koodadhu!");
-    if (paid > total) return alert(`Paid ₹${paid} Total ₹${total} vida adhigam!`);
+    const feeValue = Number(newCourse.fees);
+    if (Number.isNaN(feeValue) || feeValue < 0) return;
 
-    const balance = total - paid;
-    const payload = {
-      customerName: form.customerName.trim(),
-      mobile: form.mobile.trim(),
-      district: form.district.trim(),
-      course: form.course,
-      amount: total,
-      totalAmount: total,
-      paidAmount: paid,
-      balanceAmount: balance,
-      paymentMode: form.paymentMode,
-      billDate: form.paymentDate,
-      paymentDate: form.paymentDate,
-      dueDate: form.paymentDate,
-      status: balance <= 0 ? "PAID" : "PENDING",
+    const created = {
+      id: Date.now(),
+      name: newCourse.name.trim(),
+      tag: "NEW ✨",
+      fees: feeValue,
+      duration: newCourse.duration.trim() || "7 Days Live Class + 30 Live Market",
+      level: "All Levels",
+      color: "#0a2a6b",
+      topics: ["Live Market", "Practical Training"],
+      students: 0,
     };
 
-    setSubmitting(true);
-    setNotice("");
-    try {
-      await billApi.create(payload);
-      const savedName = payload.customerName;
-      setForm((prev) => ({ ...prev, customerName: "", mobile: "", district: "", paidAmount: "" }));
-      setSearch("");
-      await load();
-      setNotice(`Student Added: ${savedName} · Total ₹${total.toLocaleString("en-IN")} · Pending ₹${balance.toLocaleString("en-IN")}`);
-    } catch (err) {
-      alert("Failed: " + (err?.response?.data?.message || err.message));
-    } finally {
-      setSubmitting(false);
+    setCourses((prev) => [...prev, created]);
+    setNewCourse({ name: "", fees: "", duration: "" });
+    setNotice(`Course added: ${created.name} (₹${created.fees.toLocaleString("en-IN")})`);
+  };
+
+  const deleteCourse = (id) => {
+    if (window.confirm("Delete this course?")) {
+      setCourses((prev) => prev.filter((c) => c.id !== id));
     }
   };
 
-  const del = async (id) => {
-    if (!window.confirm("Delete this student?")) return;
-    setDeletingId(id);
-    try {
-      await billApi.delete(id);
-      await load();
-    } catch (e) {
-      alert(e?.response?.data?.message || e.message);
-    } finally {
-      setDeletingId(null);
-    }
-  };
-
-  const searchText = search.trim().toLowerCase();
-  const filtered = students.filter((b) => {
-    if (!searchText) return true;
-    return (
-      String(b.customerName || "").toLowerCase().includes(searchText) ||
-      String(b.mobile || "").includes(searchText) ||
-      String(b.district || "").toLowerCase().includes(searchText) ||
-      String(b.course || "").toLowerCase().includes(searchText) ||
-      String(b.id ?? "").includes(searchText)
-    );
-  });
-
-  const totalFees = filtered.reduce((s, b) => s + Number(b.amount || 0), 0);
-  const totalPaid = filtered.reduce((s, b) => s + Number(b.paidAmount || 0), 0);
-  const totalPending = filtered.reduce((s, b) => s + Number(b.balanceAmount || 0), 0);
-  const formBalance = Math.max(0, Number(form.amount || 0) - Number(form.paidAmount || 0));
-  const hasUnknown = students.some((b) => String(b.customerName).startsWith("Unknown"));
-
-  const fmtINR = (val) => `₹${Number(val || 0).toLocaleString("en-IN")}`;
+  const totalStudents = courses.reduce((sum, c) => sum + Number(c.students || 0), 0);
+  const avgFee = courses.length > 0
+    ? Math.round(courses.reduce((sum, c) => sum + Number(c.fees || 0), 0) / courses.length)
+    : 0;
 
   return (
     <div style={styles.page}>
       {/* Header */}
       <div style={styles.header}>
         <div>
-          <h2 style={styles.title}>Students — TradeMass</h2>
-          <p style={styles.subtitle}>Enroll students, record fee payments, and track balances</p>
+          <h2 style={styles.title}>Courses — TradeMass</h2>
+          <p style={styles.subtitle}>Learn · Practice · Grow — Trading Education & Training</p>
         </div>
-        <span style={styles.countBadge}>Total: {students.length}</span>
+        <span style={styles.countBadge}>{courses.length} Courses</span>
       </div>
 
       {/* KPI Strip */}
       <div style={styles.kpiRow}>
         <div style={styles.kpiCard}>
-          <div style={styles.kpiLabel}>Showing Records</div>
-          <div style={styles.kpiValue}>{filtered.length} <span style={styles.kpiSub}>/ {students.length}</span></div>
-        </div>
-        <div style={styles.kpiCard}>
-          <div style={styles.kpiLabel}>Total Fees</div>
-          <div style={{ ...styles.kpiValue, color: "#0a2a6b" }}>{fmtINR(totalFees)}</div>
+          <div style={styles.kpiLabel}>Active Courses</div>
+          <div style={{ ...styles.kpiValue, color: "#0a2a6b" }}>{courses.length}</div>
         </div>
         <div style={{ ...styles.kpiCard, background: "#f0fdf4", borderColor: "#bbf7d0" }}>
-          <div style={{ ...styles.kpiLabel, color: "#15803d" }}>Collected</div>
-          <div style={{ ...styles.kpiValue, color: "#14532d" }}>{fmtINR(totalPaid)}</div>
+          <div style={{ ...styles.kpiLabel, color: "#15803d" }}>Total Enrolled</div>
+          <div style={{ ...styles.kpiValue, color: "#14532d" }}>{totalStudents.toLocaleString("en-IN")}</div>
         </div>
-        <div style={{ ...styles.kpiCard, background: "#fef2f2", borderColor: "#fecaca" }}>
-          <div style={{ ...styles.kpiLabel, color: "#b91c1c" }}>Pending</div>
-          <div style={{ ...styles.kpiValue, color: "#7f1d1d" }}>{fmtINR(totalPending)}</div>
+        <div style={{ ...styles.kpiCard, background: "#eff6ff", borderColor: "#bfdbfe" }}>
+          <div style={{ ...styles.kpiLabel, color: "#1d4ed8" }}>Average Fee</div>
+          <div style={{ ...styles.kpiValue, color: "#0a2a6b" }}>₹{avgFee.toLocaleString("en-IN")}</div>
         </div>
       </div>
 
@@ -195,258 +123,131 @@ function Students() {
         </div>
       )}
 
-      {errorMsg && (
-        <div style={styles.errorBanner}>
-          <span>⚠️ {errorMsg}</span>
-          <button type="button" onClick={load} style={styles.retryBtn}>Retry</button>
-        </div>
-      )}
-
-      {/* Add Student Form */}
-      <form onSubmit={create} style={styles.formCard}>
-        <div style={styles.formTop}>
-          <h3 style={styles.sectionTitle}>Add New Student</h3>
-          <span style={styles.previewText}>
-            Balance Preview: <strong style={{ color: formBalance > 0 ? "#dc2626" : "#15803d" }}>{fmtINR(formBalance)}</strong>
-          </span>
-        </div>
-
+      {/* Add Course Form */}
+      <form onSubmit={addCourse} style={styles.formCard}>
+        <h3 style={styles.sectionTitle}>Add New Course</h3>
         <div style={styles.formGrid}>
           <div style={styles.field}>
-            <label style={styles.label}>Student Name *</label>
+            <label style={styles.label}>Course Name *</label>
             <input
-              placeholder="e.g. Karthik R"
-              value={form.customerName}
-              onChange={(e) => setForm({ ...form, customerName: e.target.value })}
+              placeholder="e.g. Swing Trading Mastery"
+              value={newCourse.name}
+              onChange={(e) => setNewCourse({ ...newCourse, name: e.target.value })}
               required
               style={styles.input}
             />
           </div>
 
           <div style={styles.field}>
-            <label style={styles.label}>Mobile Number *</label>
-            <input
-              placeholder="10-digit mobile"
-              value={form.mobile}
-              onChange={(e) => setForm({ ...form, mobile: e.target.value })}
-              required
-              style={styles.input}
-            />
-          </div>
-
-          <div style={styles.field}>
-            <label style={styles.label}>District / State</label>
-            <input
-              placeholder="e.g. Puducherry"
-              value={form.district}
-              onChange={(e) => setForm({ ...form, district: e.target.value })}
-              style={styles.input}
-            />
-          </div>
-
-          <div style={styles.field}>
-            <label style={styles.label}>Course</label>
-            <select
-              value={form.course}
-              onChange={(e) => setForm({ ...form, course: e.target.value })}
-              style={styles.input}
-            >
-              <option>Forex Trading - Gold</option>
-              <option>Crypto Trading</option>
-              <option>Gold</option>
-              <option>Third Eye Rules</option>
-            </select>
-          </div>
-
-          <div style={styles.field}>
-            <label style={styles.label}>Payment Date *</label>
-            <input
-              type="date"
-              value={form.paymentDate}
-              onChange={(e) => setForm({ ...form, paymentDate: e.target.value })}
-              required
-              style={styles.input}
-            />
-          </div>
-
-          <div style={styles.field}>
-            <label style={styles.label}>Total Fee (₹) *</label>
+            <label style={styles.label}>Fees (₹) *</label>
             <input
               type="number"
               min="0"
-              placeholder="Total Fee"
-              value={form.amount}
-              onChange={(e) => setForm({ ...form, amount: e.target.value })}
+              placeholder="50000"
+              value={newCourse.fees}
+              onChange={(e) => setNewCourse({ ...newCourse, fees: e.target.value })}
               required
               style={styles.input}
             />
           </div>
 
           <div style={styles.field}>
-            <label style={styles.label}>Paid Amount (₹)</label>
+            <label style={styles.label}>Duration</label>
             <input
-              type="number"
-              min="0"
-              placeholder="0"
-              value={form.paidAmount}
-              onChange={(e) => setForm({ ...form, paidAmount: e.target.value })}
+              placeholder="e.g. 7 Days Live Class + 30 Live Market"
+              value={newCourse.duration}
+              onChange={(e) => setNewCourse({ ...newCourse, duration: e.target.value })}
               style={styles.input}
             />
-          </div>
-
-          <div style={styles.field}>
-            <label style={styles.label}>Payment Mode</label>
-            <select
-              value={form.paymentMode}
-              onChange={(e) => setForm({ ...form, paymentMode: e.target.value })}
-              style={styles.input}
-            >
-              <option>UPI - Phone pe</option>
-              <option>UPI - GPay</option>
-              <option>Cash</option>
-              <option>Bank Transfer</option>
-            </select>
           </div>
         </div>
 
         <div style={styles.formActions}>
-          <button type="submit" disabled={submitting} style={styles.primaryBtn}>
-            {submitting ? "Saving..." : "+ Add Student"}
-          </button>
+          <button type="submit" style={styles.primaryBtn}>+ Add Course</button>
         </div>
       </form>
 
-      {/* Search & Toolbar */}
-      <div style={styles.toolbar}>
-        <input
-          placeholder="🔍 Search by Name / Mobile / District / Course / ID..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          style={styles.searchInput}
-        />
-        {search && (
-          <button type="button" onClick={() => setSearch("")} style={styles.clearBtn}>
-            ✕ Clear
-          </button>
-        )}
-        <button type="button" onClick={load} disabled={loading} style={styles.refreshBtn}>
-          {loading ? "Loading..." : "🔄 Refresh"}
-        </button>
-      </div>
+      {/* Course Cards */}
+      {courses.length === 0 ? (
+        <div style={styles.emptyCard}>No courses available. Add your first course above.</div>
+      ) : (
+        <div style={styles.cardsGrid}>
+          {courses.map((c) => (
+            <div key={c.id} style={styles.card}>
+              {/* Top Color Header */}
+              <div style={{ ...styles.cardTop, background: c.color }}>
+                <span style={styles.tagPill}>{c.tag}</span>
+                <button
+                  type="button"
+                  onClick={() => deleteCourse(c.id)}
+                  style={styles.iconDeleteBtn}
+                  title="Delete course"
+                >
+                  ✕
+                </button>
+              </div>
 
-      {/* Table */}
-      <div style={styles.tableCard}>
-        <div style={styles.tableWrap}>
-          <table style={styles.table}>
-            <thead>
-              <tr>
-                <th style={styles.th}>ID</th>
-                <th style={styles.th}>Name</th>
-                <th style={styles.th}>Mobile</th>
-                <th style={styles.th}>District</th>
-                <th style={styles.th}>Course</th>
-                <th style={{ ...styles.th, textAlign: "right" }}>Total Fee</th>
-                <th style={{ ...styles.th, textAlign: "right" }}>Paid</th>
-                <th style={{ ...styles.th, textAlign: "right" }}>Balance</th>
-                <th style={styles.th}>Mode</th>
-                <th style={styles.th}>Status</th>
-                <th style={styles.th}>Date</th>
-                <th style={{ ...styles.th, textAlign: "right" }}>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {loading ? (
-                <tr>
-                  <td colSpan="12" style={styles.emptyCell}>
-                    Loading students from backend...
-                  </td>
-                </tr>
-              ) : filtered.length === 0 ? (
-                <tr>
-                  <td colSpan="12" style={styles.emptyCell}>
-                    {students.length === 0 ? (
-                      "No students found"
-                    ) : (
-                      <div>
-                        <div style={{ fontWeight: 600, marginBottom: 10 }}>
-                          Search &ldquo;{search}&rdquo; ku edhuvum illa. Total {students.length} students irukku.
-                        </div>
-                        <button type="button" onClick={() => setSearch("")} style={styles.primaryBtn}>
-                          Show All {students.length} Students
-                        </button>
-                      </div>
-                    )}
-                  </td>
-                </tr>
-              ) : (
-                filtered.map((b, idx) => {
-                  const isUnknown = String(b.customerName).startsWith("Unknown");
-                  const isPaid = b.status === "PAID";
-                  return (
-                    <tr key={b.id ?? `student-${idx}`} style={styles.tr}>
-                      <td style={styles.td}>{b.id ?? "-"}</td>
-                      <td style={{ ...styles.td, fontWeight: 600, color: isUnknown ? "#dc2626" : "#0f172a" }}>
-                        {b.customerName}
-                      </td>
-                      <td style={styles.td}>{b.mobile || "-"}</td>
-                      <td style={styles.td}>{b.district || "-"}</td>
-                      <td style={styles.td}>{b.course}</td>
-                      <td style={{ ...styles.td, ...styles.num }}>{fmtINR(b.amount)}</td>
-                      <td style={{ ...styles.td, ...styles.num, color: "#15803d" }}>{fmtINR(b.paidAmount)}</td>
-                      <td
-                        style={{
-                          ...styles.td,
-                          ...styles.num,
-                          fontWeight: 700,
-                          color: b.balanceAmount > 0 ? "#dc2626" : "#15803d",
-                        }}
-                      >
-                        {fmtINR(b.balanceAmount)}
-                      </td>
-                      <td style={styles.td}>{b.paymentMode}</td>
-                      <td style={styles.td}>
-                        <span
-                          style={{
-                            ...styles.badge,
-                            background: isPaid ? "#dcfce7" : "#fee2e2",
-                            color: isPaid ? "#166534" : "#991b1b",
-                          }}
-                        >
-                          {isPaid ? "PAID" : "PENDING"}
-                        </span>
-                      </td>
-                      <td style={{ ...styles.td, whiteSpace: "nowrap" }}>{b.billDate || "-"}</td>
-                      <td style={{ ...styles.td, textAlign: "right" }}>
-                        <button
-                          type="button"
-                          onClick={() => del(b.id)}
-                          disabled={deletingId === b.id}
-                          style={styles.delBtn}
-                        >
-                          {deletingId === b.id ? "..." : "Delete"}
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
+              <div style={styles.cardBody}>
+                <div>
+                  <h3 style={styles.courseName}>{c.name}</h3>
+                  <p style={styles.courseMeta}>
+                    {c.level} · 👨‍🎓 {Number(c.students || 0).toLocaleString("en-IN")} Students Joined
+                  </p>
 
-      {hasUnknown && (
-        <div style={styles.warnBox}>
-          <strong>Unknown bill detected:</strong> Backend-la Name save aagala. Delete panni pudhusa add pannunga.
+                  <div style={styles.infoBox}>
+                    <div>
+                      <div style={styles.infoLabel}>Fees</div>
+                      <div style={styles.feeText}>₹{Number(c.fees || 0).toLocaleString("en-IN")}</div>
+                    </div>
+                    <div style={{ textAlign: "right", maxWidth: "58%" }}>
+                      <div style={styles.infoLabel}>Duration</div>
+                      <div style={styles.durationText}>{c.duration}</div>
+                    </div>
+                  </div>
+
+                  <div style={styles.topicsWrap}>
+                    {c.topics.map((t) => (
+                      <span key={t} style={styles.topicChip}>✓ {t}</span>
+                    ))}
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => navigate("/payments")}
+                  style={styles.enrollBtn}
+                >
+                  Enroll Now → Add Payment
+                </button>
+              </div>
+            </div>
+          ))}
         </div>
       )}
+
+      {/* Disclaimer */}
+      <div style={styles.disclaimer}>
+        ⚠️ <strong>Note:</strong> Educational purpose only. TradeMass is not a SEBI-registered Investment Adviser.
+        No profit or return is guaranteed. Trading involves market risk.
+      </div>
     </div>
   );
 }
 
 const styles = {
-  page: { display: "flex", flexDirection: "column", gap: 14, fontFamily: "system-ui, -apple-system, sans-serif" },
-  header: { display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 },
+  page: {
+    display: "flex",
+    flexDirection: "column",
+    gap: 16,
+    fontFamily: "system-ui, -apple-system, sans-serif",
+  },
+  header: {
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center",
+    flexWrap: "wrap",
+    gap: 10,
+  },
   title: { margin: 0, color: "#0a2a6b", fontSize: 24, fontWeight: 700 },
   subtitle: { margin: "4px 0 0", color: "#64748b", fontSize: 14 },
   countBadge: {
@@ -457,16 +258,30 @@ const styles = {
     fontWeight: 700,
     fontSize: 13,
   },
-  kpiRow: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 12 },
+  kpiRow: {
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
+    gap: 12,
+  },
   kpiCard: {
     background: "#fff",
     border: "1px solid #e2e8f0",
     borderRadius: 10,
     padding: "14px 16px",
   },
-  kpiLabel: { fontSize: 11, fontWeight: 700, textTransform: "uppercase", color: "#64748b", letterSpacing: "0.04em" },
-  kpiValue: { fontSize: 22, fontWeight: 800, marginTop: 6, fontVariantNumeric: "tabular-nums" },
-  kpiSub: { fontSize: 13, fontWeight: 600, color: "#64748b" },
+  kpiLabel: {
+    fontSize: 11,
+    fontWeight: 700,
+    textTransform: "uppercase",
+    color: "#64748b",
+    letterSpacing: "0.04em",
+  },
+  kpiValue: {
+    fontSize: 22,
+    fontWeight: 800,
+    marginTop: 6,
+    fontVariantNumeric: "tabular-nums",
+  },
   noticeBanner: {
     display: "flex",
     justifyContent: "space-between",
@@ -479,26 +294,12 @@ const styles = {
     fontSize: 14,
     fontWeight: 500,
   },
-  errorBanner: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    background: "#fef2f2",
-    border: "1px solid #fecaca",
-    color: "#991b1b",
-    padding: "10px 14px",
-    borderRadius: 8,
-    fontSize: 14,
-  },
-  bannerClose: { background: "transparent", border: "none", color: "inherit", cursor: "pointer", fontWeight: 700 },
-  retryBtn: {
-    background: "#991b1b",
-    color: "#fff",
+  bannerClose: {
+    background: "transparent",
     border: "none",
-    borderRadius: 6,
-    padding: "5px 10px",
+    color: "inherit",
     cursor: "pointer",
-    fontWeight: 600,
+    fontWeight: 700,
   },
   formCard: {
     background: "#fff",
@@ -507,17 +308,12 @@ const styles = {
     padding: 18,
     boxShadow: "0 1px 2px rgba(15, 23, 42, 0.04)",
   },
-  formTop: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    flexWrap: "wrap",
-    gap: 8,
-    marginBottom: 14,
+  sectionTitle: { margin: "0 0 14px", color: "#0a2a6b", fontSize: 16, fontWeight: 700 },
+  formGrid: {
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+    gap: 12,
   },
-  sectionTitle: { margin: 0, color: "#0a2a6b", fontSize: 16, fontWeight: 700 },
-  previewText: { fontSize: 13, color: "#475569", background: "#f8fafc", padding: "5px 10px", borderRadius: 6, border: "1px solid #e2e8f0" },
-  formGrid: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 12 },
   field: { display: "flex", flexDirection: "column", gap: 5 },
   label: { fontSize: 12, fontWeight: 600, color: "#334155" },
   input: {
@@ -539,80 +335,119 @@ const styles = {
     fontWeight: 700,
     fontSize: 14,
   },
-  toolbar: { display: "flex", gap: 8, flexWrap: "wrap" },
-  searchInput: {
-    flex: "1 1 260px",
-    padding: "10px 12px",
-    borderRadius: 8,
-    border: "1px solid #cbd5e1",
-    fontSize: 14,
-    background: "#fff",
+  cardsGrid: {
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))",
+    gap: 16,
   },
-  clearBtn: {
-    background: "#ef4444",
-    color: "#fff",
-    border: "none",
-    padding: "10px 14px",
-    borderRadius: 8,
-    cursor: "pointer",
-    fontWeight: 600,
-  },
-  refreshBtn: {
-    background: "#fff",
-    color: "#0a2a6b",
-    border: "1px solid #cbd5e1",
-    padding: "10px 14px",
-    borderRadius: 8,
-    cursor: "pointer",
-    fontWeight: 700,
-  },
-  tableCard: {
-    background: "#fff",
+  card: {
+    display: "flex",
+    flexDirection: "column",
     border: "1px solid #e2e8f0",
     borderRadius: 12,
     overflow: "hidden",
-    boxShadow: "0 1px 2px rgba(15, 23, 42, 0.04)",
+    background: "#fff",
+    boxShadow: "0 1px 3px rgba(15, 23, 42, 0.06)",
   },
-  tableWrap: { overflowX: "auto" },
-  table: { width: "100%", borderCollapse: "collapse", minWidth: 920 },
-  th: {
-    padding: "12px 10px",
-    textAlign: "left",
-    fontSize: 12,
-    fontWeight: 700,
-    background: "#0a2a6b",
+  cardTop: {
     color: "#fff",
-    whiteSpace: "nowrap",
+    padding: "12px 16px",
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center",
   },
-  tr: { borderBottom: "1px solid #f1f5f9" },
-  td: { padding: "11px 10px", fontSize: 13.5, verticalAlign: "middle" },
-  num: { textAlign: "right", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" },
-  badge: {
-    display: "inline-block",
-    padding: "3px 9px",
-    borderRadius: 999,
+  tagPill: {
+    background: "#facc15",
+    color: "#0f172a",
     fontSize: 11,
-    fontWeight: 700,
+    fontWeight: 800,
+    padding: "4px 10px",
+    borderRadius: 999,
+    letterSpacing: "0.02em",
   },
-  delBtn: {
-    background: "#ef4444",
+  iconDeleteBtn: {
+    background: "rgba(255,255,255,0.22)",
     color: "#fff",
     border: "none",
-    padding: "6px 10px",
+    width: 28,
+    height: 28,
     borderRadius: 6,
     cursor: "pointer",
-    fontSize: 12,
-    fontWeight: 600,
+    fontWeight: 700,
   },
-  emptyCell: { textAlign: "center", padding: 28, color: "#64748b", fontSize: 14 },
-  warnBox: {
-    background: "#fef2f2",
-    border: "1px solid #fecaca",
-    padding: 12,
+  cardBody: {
+    padding: 16,
+    display: "flex",
+    flexDirection: "column",
+    justifyContent: "space-between",
+    flex: 1,
+    gap: 14,
+  },
+  courseName: { margin: "0 0 6px", color: "#0a2a6b", fontSize: 19, fontWeight: 700 },
+  courseMeta: { margin: "0 0 12px", color: "#64748b", fontSize: 13 },
+  infoBox: {
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center",
+    background: "#f8fafc",
+    border: "1px solid #e2e8f0",
+    padding: "10px 12px",
     borderRadius: 8,
+    marginBottom: 12,
+    gap: 10,
+  },
+  infoLabel: {
+    fontSize: 10,
+    fontWeight: 700,
+    color: "#64748b",
+    textTransform: "uppercase",
+    letterSpacing: "0.04em",
+  },
+  feeText: {
+    fontSize: 20,
+    fontWeight: 800,
+    color: "#0a2a6b",
+    fontVariantNumeric: "tabular-nums",
+    marginTop: 2,
+  },
+  durationText: { fontSize: 12, fontWeight: 600, color: "#0f172a", marginTop: 2 },
+  topicsWrap: { display: "flex", flexWrap: "wrap", gap: 6 },
+  topicChip: {
+    background: "#eff6ff",
+    color: "#0a2a6b",
+    fontSize: 12,
+    fontWeight: 500,
+    padding: "4px 9px",
+    borderRadius: 999,
+  },
+  enrollBtn: {
+    width: "100%",
+    background: "#0a2a6b",
+    color: "#fff",
+    border: "none",
+    padding: "11px 14px",
+    borderRadius: 8,
+    cursor: "pointer",
+    fontWeight: 700,
+    fontSize: 14,
+  },
+  emptyCard: {
+    background: "#fff",
+    border: "1px solid #e2e8f0",
+    borderRadius: 12,
+    padding: 28,
+    textAlign: "center",
+    color: "#64748b",
+    fontSize: 14,
+  },
+  disclaimer: {
+    background: "#fffbeb",
+    border: "1px solid #fde68a",
+    borderRadius: 10,
+    padding: "12px 14px",
     fontSize: 13,
-    color: "#991b1b",
+    color: "#92400e",
   },
 };
 
-export default Students;
+export default Courses;
