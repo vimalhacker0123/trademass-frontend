@@ -123,7 +123,7 @@ function Receipts() {
       )}
 
       {/* Workspace: Left Scrollable Bill Column + Right Receipt Sheet */}
-      <div style={styles.workspace}>
+      <div style={styles.workspace} className="print-workspace">
         <aside style={styles.listColumn} className="no-print">
           <div style={styles.columnHeader}>
             <span style={styles.columnTitle}>Bills List</span>
@@ -182,31 +182,31 @@ function Receipts() {
         </aside>
 
         {/* Receipt Sheet */}
-        <div style={styles.sheetColumn}>
+        <div style={styles.sheetColumn} className="print-sheet-column">
           {selected ? (
             <div style={styles.sheet} id="receipt">
-              <div style={styles.banner}>
-                <div style={styles.brandCol}>
-                  <img src="/logo.png" alt="TradeMass Logo" style={styles.logo} />
+              <div style={styles.banner} className="print-banner">
+                <div style={styles.brandCol} className="print-brand-col">
+                  <img src="/logo.png" alt="TradeMass Logo" style={styles.logo} className="print-logo" />
                   <div>
-                    <div style={styles.brandName}>TradeMass</div>
+                    <div style={styles.brandName} className="print-brand-name">TradeMass</div>
                     <div style={styles.tagline}>Learn · Practice · Grow</div>
                   </div>
                 </div>
 
-                <div style={styles.courseBanner}>
-                  <div style={styles.bannerCourse}>{selected.course}</div>
-                  <div style={styles.bannerSub}>Course</div>
+                <div style={styles.courseBanner} className="print-course-banner">
+                  <div style={styles.bannerCourse} className="print-banner-course">{selected.course}</div>
+                  <div style={styles.bannerSub} className="print-banner-sub">Course</div>
                   <div style={styles.bannerMotto}>Trade Smart · Grow Wealth</div>
                   <div style={styles.bannerMarkets}>📈 Live Market · Forex · Gold · Crypto</div>
                 </div>
               </div>
 
-              <div style={styles.accentBar} />
+              <div style={styles.accentBar} className="print-accent-bar" />
 
-              <div style={styles.sheetBody}>
-                <div style={styles.receiptTitleRow}>
-                  <span style={styles.receiptBadge}>Course Fees Receipt</span>
+              <div style={styles.sheetBody} className="print-sheet-body">
+                <div style={styles.receiptTitleRow} className="print-title-row">
+                  <span style={styles.receiptBadge} className="print-receipt-badge">Course Fees Receipt</span>
                   <span
                     style={{
                       ...styles.statusBadge,
@@ -220,10 +220,10 @@ function Receipts() {
                   </span>
                 </div>
 
-                <div style={styles.contentGrid}>
+                <div style={styles.contentGrid} className="print-content-grid">
                   {/* Left: Details & Breakdown */}
-                  <div style={styles.detailsCol}>
-                    <table style={styles.metaTable}>
+                  <div style={styles.detailsCol} className="print-details-col">
+                    <table style={styles.metaTable} className="print-meta-table">
                       <tbody>
                         <tr>
                           <td style={styles.metaKey}>Receipt No</td>
@@ -266,7 +266,7 @@ function Receipts() {
                       </tbody>
                     </table>
 
-                    <table style={styles.amountTable}>
+                    <table style={styles.amountTable} className="print-amount-table">
                       <thead>
                         <tr style={styles.amountHead}>
                           <th style={styles.amountThLeft}>Particulars</th>
@@ -328,34 +328,36 @@ function Receipts() {
                   </div>
 
                   {/* Right: Thank You & Signature */}
-                  <div style={styles.sideCol}>
-                    <div style={styles.thankBox}>
-                      <div style={styles.thankTitle}>Thank You!</div>
+                  <div style={styles.sideCol} className="print-side-col">
+                    <div style={styles.thankBox} className="print-thank-box">
+                      <div style={styles.thankTitle} className="print-thank-title">Thank You!</div>
                       <div style={styles.thankDivider} />
                       <div style={styles.thankSub}>for choosing</div>
                       <div style={styles.thankBrand}>TradeMass</div>
                     </div>
 
-                    <div style={styles.italicNote}>Keep Learning... Keep Trading...</div>
+                    <div style={styles.italicNote} className="print-italic-note">
+                      Keep Learning... Keep Trading...
+                    </div>
 
-                    <div style={styles.sigBox}>
-                      <img src="/signature.png" alt="Authorised Signature" style={styles.sigImg} />
+                    <div style={styles.sigBox} className="print-sig-box">
+                      <img src="/signature.png" alt="Authorised Signature" style={styles.sigImg} className="print-sig-img" />
                     </div>
                     <div style={styles.sigCaption}>Authorised Signature</div>
                   </div>
                 </div>
 
                 {/* IMPORTANT TERMS & REFUND POLICY */}
-                <div style={styles.termsBox}>
+                <div style={styles.termsBox} className="print-terms-box">
                   <div style={styles.termsTitle}>IMPORTANT TERMS</div>
-                  <p style={styles.termsPara}>
+                  <p style={styles.termsPara} className="print-terms-para">
                     Educational purpose only. Trade Mass is not a SEBI-registered Investment Adviser or Research
                     Analyst. No profit or return is guaranteed. Trading involves market risk; students make their own
                     trading decisions. Refunds are governed by the terms disclosed and agreed before payment and
                     applicable law.
                   </p>
                   <div style={styles.termsTitle}>REFUND &amp; CANCELLATION POLICY</div>
-                  <ol style={styles.termsList}>
+                  <ol style={styles.termsList} className="print-terms-list">
                     <li>
                       Students can request a refund within the first 2 days from the course commencement date if they are
                       not satisfied with the course.
@@ -371,7 +373,7 @@ function Receipts() {
                   </ol>
                 </div>
 
-                <div style={styles.footer}>
+                <div style={styles.footer} className="print-footer">
                   This is a computer generated receipt. · TradeMass · For queries contact Admin
                 </div>
               </div>
@@ -389,21 +391,184 @@ function Receipts() {
       )}
 
       <style>{`
+        @page {
+          size: A4 portrait;
+          margin: 8mm;
+        }
+
         @media print {
-          body * { visibility: hidden; }
-          #receipt, #receipt * { visibility: visible; }
-          #receipt {
-            position: absolute;
-            left: 0;
-            top: 0;
-            width: 100%;
-            max-width: 100%;
-            border: none !important;
-            box-shadow: none !important;
-            -webkit-print-color-adjust: exact;
-            print-color-adjust: exact;
+          html, body {
+            margin: 0 !important;
+            padding: 0 !important;
+            background: #fff !important;
+            height: auto !important;
+            overflow: hidden !important;
           }
-          .no-print { display: none !important; }
+
+          body * {
+            visibility: hidden;
+          }
+
+          #receipt, #receipt * {
+            visibility: visible;
+          }
+
+          .no-print {
+            display: none !important;
+          }
+
+          .print-workspace {
+            display: block !important;
+            margin: 0 !important;
+            padding: 0 !important;
+          }
+
+          .print-sheet-column {
+            margin: 0 !important;
+            padding: 0 !important;
+          }
+
+          #receipt {
+            position: fixed !important;
+            left: 0 !important;
+            top: 0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            margin: 0 !important;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 6px !important;
+            box-shadow: none !important;
+            page-break-inside: avoid !important;
+            break-inside: avoid !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+          }
+
+          .print-banner {
+            display: flex !important;
+            flex-wrap: nowrap !important;
+          }
+
+          .print-brand-col {
+            padding: 10px 14px !important;
+            gap: 10px !important;
+          }
+
+          .print-logo {
+            width: 66px !important;
+            height: 66px !important;
+          }
+
+          .print-brand-name {
+            font-size: 18px !important;
+          }
+
+          .print-course-banner {
+            padding: 10px 16px !important;
+          }
+
+          .print-banner-course {
+            font-size: 14px !important;
+          }
+
+          .print-banner-sub {
+            font-size: 16px !important;
+            margin: 2px 0 !important;
+          }
+
+          .print-accent-bar {
+            height: 4px !important;
+          }
+
+          .print-sheet-body {
+            padding: 12px 16px !important;
+          }
+
+          .print-title-row {
+            margin-bottom: 12px !important;
+            gap: 8px !important;
+          }
+
+          .print-receipt-badge {
+            padding: 5px 18px !important;
+            font-size: 15px !important;
+          }
+
+          .print-content-grid {
+            display: flex !important;
+            flex-wrap: nowrap !important;
+            gap: 14px !important;
+            align-items: flex-start !important;
+          }
+
+          .print-details-col {
+            flex: 1 1 65% !important;
+          }
+
+          .print-side-col {
+            flex: 0 0 32% !important;
+          }
+
+          .print-meta-table td {
+            padding: 3px 6px 3px 0 !important;
+            font-size: 12px !important;
+          }
+
+          .print-amount-table {
+            margin-top: 10px !important;
+            font-size: 12px !important;
+          }
+
+          .print-amount-table th,
+          .print-amount-table td {
+            padding: 6px 8px !important;
+          }
+
+          .print-thank-box {
+            padding: 12px !important;
+          }
+
+          .print-thank-title {
+            font-size: 20px !important;
+          }
+
+          .print-italic-note {
+            margin-top: 10px !important;
+            font-size: 11px !important;
+          }
+
+          .print-sig-box {
+            margin-top: 10px !important;
+            height: 52px !important;
+          }
+
+          .print-sig-img {
+            width: 130px !important;
+            max-height: 48px !important;
+          }
+
+          .print-terms-box {
+            margin-top: 12px !important;
+            padding: 8px 12px !important;
+          }
+
+          .print-terms-para {
+            font-size: 9.8px !important;
+            line-height: 1.38 !important;
+            margin-bottom: 6px !important;
+          }
+
+          .print-terms-list {
+            font-size: 9.8px !important;
+            line-height: 1.38 !important;
+            padding-left: 16px !important;
+          }
+
+          .print-footer {
+            margin-top: 10px !important;
+            padding-top: 6px !important;
+            font-size: 10px !important;
+          }
         }
       `}</style>
     </div>
